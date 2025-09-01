@@ -1,0 +1,62 @@
+import React, { useEffect, useState } from 'react'
+
+function AlarmClock() {
+  return <div className="text-center"><h1 className="text-3xl font-bold">⏰ Alarm Clock</h1></div>
+}
+function Stopwatch() {
+  return <div className="text-center"><h1 className="text-3xl font-bold">⏱ Stopwatch</h1></div>
+}
+function Timer() {
+  return <div className="text-center"><h1 className="text-3xl font-bold">⏳ Timer</h1></div>
+}
+function Weather() {
+  const [weather, setWeather] = useState(null)
+  useEffect(() => {
+    const fetchWeather = async () => {
+      try {
+        const res = await fetch(`https://api.openweathermap.org/data/2.5/weather?q=London&appid=727a3370ec2f44c1543341935d092b42&units=metric`)
+        const data = await res.json()
+        setWeather(data)
+      } catch (e) {
+        console.error(e)
+      }
+    }
+    fetchWeather()
+  }, [])
+  return (
+    <div className="text-center">
+      <h1 className="text-3xl font-bold">☁ Weather</h1>
+      {weather ? <p>{weather.name}: {weather.main.temp}°C</p> : <p>Loading...</p>}
+    </div>
+  )
+}
+
+export default function App() {
+  const [mode, setMode] = useState("portrait")
+
+  useEffect(() => {
+    const handleOrientation = (event) => {
+      const { beta, gamma } = event
+      if (Math.abs(gamma) < 30 && beta > 0) {
+        setMode("portrait") // upright
+      } else if (Math.abs(gamma) < 30 && beta < 0) {
+        setMode("portrait-upside") // upside down
+      } else if (gamma > 0) {
+        setMode("landscape") // right side up
+      } else {
+        setMode("landscape-upside") // left side up
+      }
+    }
+    window.addEventListener("deviceorientation", handleOrientation, true)
+    return () => window.removeEventListener("deviceorientation", handleOrientation)
+  }, [])
+
+  return (
+    <div className="flex items-center justify-center h-screen">
+      {mode === "portrait" && <AlarmClock />}
+      {mode === "landscape" && <Stopwatch />}
+      {mode === "portrait-upside" && <Timer />}
+      {mode === "landscape-upside" && <Weather />}
+    </div>
+  )
+}
